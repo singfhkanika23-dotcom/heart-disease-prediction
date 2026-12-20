@@ -61,23 +61,27 @@ if st.button('Predict Heart Disease'):
     st.success(
         '✅ Result: Is patient ko **Heart Disease nahi** hai (Low Risk).'
     )
-feature_names = [
-    "age", "sex", "cp", "trestbps", "chol", "fbs",
-    "restecg", "thalach", "exang", "oldpeak", "slope", "ca", "thal"
-]
+    feature_names = [
+        "age", "sex", "cp", "trestbps", "chol", "fbs",
+        "restecg", "thalach", "exang", "oldpeak", "slope", "ca", "thal"
+    ]
 
-if hasattr(model, "predict_proba"):
-    prob = model.predict_proba(input_data)[0][1]
-    st.progress(min(max(float(prob), 0.0), 1.0))
-    st.caption(f"Estimated Risk Probability: {prob * 100:.1f}%")
+    if hasattr(model, "predict_proba") and "input_data" in locals():
+        prob = model.predict_proba(input_data)[0][1]
+        st.progress(min(max(float(prob), 0.0), 1.0))
+        st.caption(f"Estimated Risk Probability: {prob * 100:.1f}%")
 
-estimator = getattr(model, "named_steps", {}).get("model", model)
-if hasattr(estimator, "feature_importances_"):
-    imp = pd.Series(estimator.feature_importances_, index=feature_names)
-    st.subheader("Top Influential Features")
-    st.bar_chart(imp.sort_values(ascending=False).head(6))
-elif hasattr(estimator, "coef_"):
-    coef = pd.Series(estimator.coef_[0], index=feature_names).abs()
-    st.subheader("Top Influential Features (Magnitude)")
-    st.bar_chart(coef.sort_values(ascending=False).head(6))
+    estimator = getattr(model, "named_steps", {}).get("model", model)
+    if "pd" in globals():
+        if hasattr(estimator, "feature_importances_"):
+            imp = pd.Series(estimator.feature_importances_, index=feature_names)
+            st.subheader("Top Influential Features")
+            st.bar_chart(imp.sort_values(ascending=False).head(6))
+        elif hasattr(estimator, "coef_"):
+            coef = pd.Series(estimator.coef_[0], index=feature_names).abs()
+            st.subheader("Top Influential Features (Magnitude)")
+            st.bar_chart(coef.sort_values(ascending=False).head(6))
 
+
+
+  
